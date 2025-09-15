@@ -1,0 +1,237 @@
+{% comment %}
+SECCIÓN: Glow Landing (Shopify)
+Archivo sugerido: sections/glow-landing.liquid
+Descripción: Landing negra/blanco/rojo con aviso de envío gratis, barra con búsqueda y carrito,
+logo centrado, menú, héroe con botón SHOP NOW que lleva a login/registro, 
+categorías configurables como bloques y área About. Incluye tira de MÉTODOS DE PAGO
+leyendo dinámicamente shop.enabled_payment_types.
+
+Instalación:
+1) Copia este archivo como sections/glow-landing.liquid dentro de tu tema.
+2) En el editor del tema, agrega la sección “Glow Landing” a la página de inicio.
+3) Sube tus imágenes y rellena textos desde el panel de configuración de la sección.
+
+Colores: negro #100E11, blanco #FFFFFF, rojo oscuro #490206 (ajustables en settings abajo).
+{% endcomment %}
+
+<section id="glow-landing" class="glow">
+  <style>
+    :root{
+      --black:#100E11; /* Woodsmoke */
+      --white:#ffffff;
+      --red:#490206;   /* Bulgarian Rose */
+      --gray:#706B68;  /* Dove Gray */
+      --pink:#C0B5B3;  /* Pink Swan */
+      --radius:18px;
+      --shadow:0 10px 30px rgba(0,0,0,.45);
+      --max:1200px;
+    }
+    #glow-landing.glow{color:var(--white);background:var(--black);font-family:"Playfair Display", serif}
+    #glow-landing .container{max-width:var(--max);margin:0 auto;padding:0 20px}
+    #glow-landing a{color:inherit;text-decoration:none}
+
+    /* Top notice */
+    #glow-landing .topbar{font-size:.85rem;letter-spacing:.06em;text-align:center;padding:10px 12px;background:linear-gradient(90deg,var(--black),#000);border-bottom:1px solid rgba(255,255,255,.06)}
+    #glow-landing .topbar b{font-weight:600}
+
+    /* Header */
+    #glow-landing .navwrap{position:sticky;top:0;z-index:4;background:rgba(16,14,17,.78);backdrop-filter:saturate(120%) blur(6px);border-bottom:1px solid rgba(255,255,255,.06)}
+    #glow-landing .nav{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
+    #glow-landing .nav__side{display:flex;gap:12px;align-items:center}
+    #glow-landing .icon-btn{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(255,255,255,.12)}
+    #glow-landing .icon-btn:hover{background:rgba(255,255,255,.06)}
+
+    #glow-landing .brand{display:flex;flex-direction:column;align-items:center;gap:2px}
+    #glow-landing .brand__name{font-family:"Italiana", serif; font-size:2.2rem;letter-spacing:.08em}
+    #glow-landing .brand__script{font-family:"Great Vibes", cursive;font-size:1.2rem;color:var(--pink);margin-top:-6px}
+
+    #glow-landing .links{display:flex;gap:28px;font-size:.98rem;padding-bottom:18px}
+    #glow-landing .links a{opacity:.9;position:relative}
+    #glow-landing .links a:after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:2px;background:var(--red);transform:scaleX(0);transform-origin:left;transition:transform .22s ease}
+    #glow-landing .links a:hover{opacity:1}
+    #glow-landing .links a:hover:after{transform:scaleX(1)}
+
+    /* Hero */
+    #glow-landing .hero{padding:28px 0 40px}
+    #glow-landing .hero__grid{display:grid;grid-template-columns:1.2fr .8fr;gap:12px}
+    #glow-landing .panel{position:relative;border-radius:var(--radius);overflow:hidden;min-height:420px;background:#0b0b0b}
+    #glow-landing .panel:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.55))}
+    #glow-landing .panel img{width:100%;height:100%;object-fit:cover;filter:saturate(92%) contrast(105%)}
+    #glow-landing .hero__content{position:absolute;inset:0;display:grid;place-items:center;z-index:2;text-align:center;padding:22px}
+    #glow-landing .hero h1{font-family:"Italiana", serif;font-size:clamp(2.2rem,5vw,4rem);letter-spacing:.08em;margin:0}
+    #glow-landing .hero h1 span{display:block;font-family:"Great Vibes", cursive;font-size:clamp(1.4rem,3.2vw,2.4rem);color:var(--pink);margin-bottom:8px}
+    #glow-landing .tag{margin-top:10px;letter-spacing:.25em;font-size:.85rem;border:1px solid rgba(255,255,255,.2);padding:8px 14px;border-radius:999px;display:inline-block;background:rgba(255,255,255,.04)}
+    #glow-landing .btn{display:inline-block;margin-top:18px;background:var(--red);border:1px solid #5b0209;color:#fff;padding:12px 20px;border-radius:999px;letter-spacing:.08em;font-weight:600}
+
+    /* Sections */
+    #glow-landing .section{padding:64px 0}
+    #glow-landing h2{font-family:"Italiana", serif;font-size:2rem;letter-spacing:.12em;margin:0 0 24px}
+
+    /* Grid cards */
+    #glow-landing .grid{display:grid;gap:18px}
+    #glow-landing .grid.cols-4{grid-template-columns:repeat(4,1fr)}
+    @media (max-width:1024px){#glow-landing .grid.cols-4{grid-template-columns:repeat(2,1fr)}}
+    @media (max-width:560px){#glow-landing .grid.cols-4{grid-template-columns:1fr}}
+    #glow-landing .card{border:1px solid rgba(255,255,255,.1);border-radius:var(--radius);overflow:hidden;background:linear-gradient(180deg,rgba(255,255,255,.02),rgba(255,255,255,.00))}
+    #glow-landing .card:hover{box-shadow:var(--shadow)}
+    #glow-landing .card__img{aspect-ratio:4/3;background:#0e0e0f}
+    #glow-landing .card__body{padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+    #glow-landing .card__title{font-weight:600;letter-spacing:.04em}
+
+    /* About */
+    #glow-landing .about{display:grid;grid-template-columns:1fr 1.1fr;gap:28px;align-items:center}
+    @media (max-width:900px){#glow-landing .about{grid-template-columns:1fr}}
+    #glow-landing .frame{border-radius:var(--radius);overflow:hidden;border:1px solid rgba(255,255,255,.1)}
+    #glow-landing .about p{color:#e8e8e8;opacity:.9}
+
+    /* Payment strip */
+    #glow-landing .payments{padding:36px 0;border-top:1px solid rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.08);background:#0f0d10}
+    #glow-landing .payments h3{font-family:"Italiana", serif;letter-spacing:.12em;margin:0 0 16px;font-size:1.2rem}
+    #glow-landing .payicons{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+    #glow-landing .payicons .item{display:inline-flex;align-items:center;gap:10px;padding:10px 14px;border:1px solid rgba(255,255,255,.12);border-radius:10px;background:rgba(255,255,255,.02)}
+    #glow-landing .payicons svg{height:20px;width:auto}
+  </style>
+
+  <!-- Aviso envío gratis -->
+  <div class="topbar"><b>FREE SHIPPING</b> ON ALL ORDERS OVER $100</div>
+
+  <!-- Header con búsqueda y carrito -->
+  <div class="navwrap">
+    <div class="container nav">
+      <div class="nav__side">
+        <a class="icon-btn" href="{{ routes.search_url }}" aria-label="Buscar">🔎</a>
+      </div>
+      <div class="brand">
+        {% if section.settings.logo != blank %}
+          <img src="{{ section.settings.logo | image_url: width: 260 }}" alt="{{ shop.name }}" style="height:48px" />
+        {% else %}
+          <div class="brand__name">{{ section.settings.brand_title }}</div>
+          <div class="brand__script">{{ section.settings.brand_tagline }}</div>
+        {% endif %}
+      </div>
+      <div class="nav__side">
+        <a class="icon-btn" href="{{ routes.cart_url }}" aria-label="Carrito">👜</a>
+      </div>
+    </div>
+    <div class="container">
+      <nav class="links" aria-label="Principal">
+        <a href="#inicio">Inicio</a>
+        <a href="#catalogo">Catálogo</a>
+        <a href="#contacto">Contacto</a>
+      </nav>
+    </div>
+  </div>
+
+  <!-- HERO -->
+  <div class="container hero" id="inicio">
+    <div class="hero__grid">
+      <div class="panel">
+        {% if section.settings.hero_left != blank %}
+          {{ section.settings.hero_left | image_url: width: 1200 | image_tag: alt: 'Glow couture' }}
+        {% endif %}
+      </div>
+      <div class="panel">
+        <div class="hero__content">
+          <div>
+            <h1><span>New Winter</span>COLLECTION</h1>
+            <div class="tag">CLASSIC WINTER FITS</div>
+            <a class="btn" href="{{ routes.account_login_url }}">SHOP NOW</a>
+          </div>
+        </div>
+        {% if section.settings.hero_right != blank %}
+          {{ section.settings.hero_right | image_url: width: 1200 | image_tag: alt: 'Classic fits' }}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- CATEGORÍAS (bloques) -->
+  <div class="section container" id="catalogo">
+    <h2>SHOP CATEGORIES</h2>
+    <div class="grid cols-4">
+      {% for block in section.blocks %}
+        <a class="card" href="{{ block.settings.link }}" {{ block.shopify_attributes }}>
+          <div class="card__img">
+            {% if block.settings.image != blank %}
+              {{ block.settings.image | image_url: width: 900 | image_tag: alt: block.settings.title }}
+            {% endif %}
+          </div>
+          <div class="card__body">
+            <div class="card__title">{{ block.settings.title }}</div>
+            <span>↗</span>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- ABOUT -->
+  <div class="section container" id="contacto">
+    <div class="about">
+      <div class="frame">
+        {% if section.settings.about_image != blank %}
+          {{ section.settings.about_image | image_url: width: 1200 | image_tag: alt: 'Glow by Key editorial' }}
+        {% endif %}
+      </div>
+      <div>
+        <h2>ABOUT US</h2>
+        <p>{{ section.settings.about_text }}</p>
+        <a class="btn" href="/pages/contact">CONTACT US</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- MÉTODOS DE PAGO (dinámicos) -->
+  <div class="payments">
+    <div class="container">
+      <h3>MÉTODOS DE PAGO ACEPTADOS</h3>
+      <div class="payicons">
+        {% for type in shop.enabled_payment_types %}
+          <span class="item">{{ type | payment_type_svg_tag }}</span>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Glow Landing",
+  "settings": [
+    {"type":"image_picker","id":"logo","label":"Logo (opcional)"},
+    {"type":"text","id":"brand_title","label":"Título de marca","default":"Glow by Key"},
+    {"type":"text","id":"brand_tagline","label":"Subtítulo caligráfico","default":"luxury essence"},
+
+    {"type":"image_picker","id":"hero_left","label":"Imagen héroe izquierda"},
+    {"type":"image_picker","id":"hero_right","label":"Imagen héroe derecha"},
+
+    {"type":"image_picker","id":"about_image","label":"Imagen About"},
+    {"type":"textarea","id":"about_text","label":"Texto About","default":"Bienvenida a Glow by Key, un boutique donde moda y cuidado personal celebran tu brillo único."}
+  ],
+  "blocks": [
+    {
+      "type": "categoria",
+      "name": "Categoría",
+      "settings": [
+        {"type":"text","id":"title","label":"Título","default":"Mascarillas — rostro, cuerpo & cabello"},
+        {"type":"image_picker","id":"image","label":"Imagen"},
+        {"type":"url","id":"link","label":"Enlace"}
+      ]
+    }
+  ],
+  "block_order": ["cat1","cat2","cat3","cat4","cat5","cat6"],
+  "presets": [
+    {
+      "name": "Glow Landing (negro/blanco/rojo)",
+      "blocks": [
+        {"type":"categoria","settings":{"title":"Mascarillas — rostro, cuerpo & cabello"}},
+        {"type":"categoria","settings":{"title":"Velas aromatizantes — Autumn Vibes"}},
+        {"type":"categoria","settings":{"title":"eBook digital — Glow Up & Amor Propio"}},
+        {"type":"categoria","settings":{"title":"Marca de Ropa & Lencería"}},
+        {"type":"categoria","settings":{"title":"Press-On Nails"}},
+        {"type":"categoria","settings":{"title":"Accesorios — de todo tipo"}}
+      ]
+    }
+  ]
+}
+{% endschema %}
